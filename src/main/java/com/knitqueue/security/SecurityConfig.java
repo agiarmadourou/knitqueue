@@ -27,6 +27,9 @@ public class SecurityConfig {
         // use HTTP Basic authentication
         http.httpBasic(Customizer.withDefaults());
 
+        // Temporarily disable CSRF protection for local API testing.
+        http.csrf(csrf -> csrf.disable());
+
         return http.build();
     }
 

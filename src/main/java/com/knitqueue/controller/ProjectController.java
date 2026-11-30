@@ -1,43 +1,80 @@
 package com.knitqueue.controller;
 
+import com.knitqueue.dto.CreateProjectRequest;
 import com.knitqueue.dto.ProjectResponse;
 import com.knitqueue.entity.AppUser;
 import com.knitqueue.entity.Project;
 import com.knitqueue.service.AppUserService;
 import com.knitqueue.service.ProjectService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
 public class ProjectController {
-    private final ProjectService projectService;
-    private final AppUserService appUserService;
+  private final ProjectService projectService;
+  private final AppUserService appUserService;
 
-    public ProjectController(ProjectService projectService, AppUserService appUserService) {
-        this.projectService = projectService;
-        this.appUserService = appUserService;
-    }
+  public ProjectController(ProjectService projectService, AppUserService appUserService) {
+    this.projectService = projectService;
+    this.appUserService = appUserService;
+  }
 
-//    @PostMapping("/projects")
-//    public Project addProject(@RequestBody Project project) {
-//        Project theProject = projectService.save(project);
-//        return theProject;
-//    }
+  @PostMapping("/projects")
+  public ResponseEntity<ProjectResponse> addProject(@RequestBody CreateProjectRequest createProjectRequest, Authentication authentication) {
+    String email = authentication.getName();
+    AppUser appUser = appUserService.findByEmail(email);
+    Project newProject = new Project(
+            appUser,
+            createProjectRequest.projectName(),
+            createProjectRequest.notes(),
+            createProjectRequest.referenceUrl(),
+            createProjectRequest.imageUrl(),
+            createProjectRequest.projectState());
 
-    @GetMapping("/projects/{projectId}")
-    public ProjectResponse getProject(@PathVariable int projectId, Authentication authentication) {
-        String email = authentication.getName();
-        AppUser appUser = appUserService.findByEmail(email);
-        Project theProject = projectService.retrieveUserProject(projectId,appUser.getUserId());
+    Project savedProject = projectService.save(newProject);
 
-        return new ProjectResponse(
-            theProject.getProjectId(),
-            theProject.getProjectName(),
-            theProject.getNotes(),
-            theProject.getReferenceUrl(),
-            theProject.getImageUrl(),
-            theProject.getProjectState()
-        );
-    }
+    ProjectResponse response = toProjectResponse(savedProject);
+
+    URI location = URI.create("/api/projects/" + savedProject.getProjectId());
+
+    return ResponseEntity.created(location).body(response);
+  }
+
+  @GetMapping("/projects/{projectId}")
+  public ProjectResponse getProject(@PathVariable int projectId, Authentication authentication) {
+    String email = authentication.getName();
+    AppUser appUser = appUserService.findByEmail(email);
+    Project theProject = projectService.retrieveUserProject(projectId,appUser.getUserId());
+
+    return toProjectResponse(theProject);
+  }
+
+  @GetMapping("/projects")
+  public List<ProjectResponse> getAllProjects(Authentication authentication) {
+    String email = authentication.getName();
+    AppUser appUser = appUserService.findByEmail(email);
+    List<Project> theProjects = projectService.retrieveUserProjects(appUser.getUserId());
+
+    return  theProjects.stream()
+            .map(this::toProjectResponse)
+            .toList();
+  }
+
+  // helper method to extract the mapping logic
+  private ProjectResponse toProjectResponse(Project project) {
+      return new ProjectResponse(
+              project.getProjectId(),
+              project.getProjectName(),
+              project.getNotes(),
+              project.getReferenceUrl(),
+              project.getImageUrl(),
+              project.getProjectState()
+      );
+  }
+
 }

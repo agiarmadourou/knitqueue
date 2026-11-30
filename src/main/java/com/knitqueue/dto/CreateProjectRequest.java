@@ -1,6 +1,6 @@
 package com.knitqueue.dto;
 
-public record CreateProjectResponse(
+public record CreateProjectRequest(
         String projectName,
         String notes,
         String referenceUrl,
