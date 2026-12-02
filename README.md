@@ -26,6 +26,7 @@ The application is designed to support:
 - PostgreSQL
 - Maven
 - JUnit and Mockito (unit testing)
+- Postman — manual REST API testing
 
 ## Architecture
 
@@ -39,15 +40,16 @@ KnitQueue is currently under active development.
 
 **Implemented:**
 
-- PostgreSQL database schema, JPA entities, and repositories.
-- Core service-layer operations for users, projects, and shopping lists.
-- First REST endpoint for retrieving a project.
+- PostgreSQL database schema, JPA entities and repositories.
+- Core service-layer operations for users, projects and shopping lists.
+- Authentication and project access control with Spring Security.
+- REST endpoints for creating, retrieving and listing projects.
 - Initial unit tests with JUnit and Mockito.
 
 **Upcoming:**
 
 - Remaining REST endpoints and error handling.
-- Authentication and authorization with Spring Security.
+- User registration and remaining security improvements.
 - Additional automated tests.
 - A simple user interface.
 
