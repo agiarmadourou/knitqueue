@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,13 +27,14 @@ class ProjectServiceImplTest {
                 null,
                 "IDEA");
 
-        when(repo.findById(1)).thenReturn(Optional.of(project1));
+        when(repo.findByProjectIdAndAppUser_UserId(1,2))
+                .thenReturn(Optional.of(project1));
         when(repo.save(project1)).thenReturn(project1);
 
         // Act: Change only a field (projectState)
         Map<String, String> changes = new HashMap<>();
         changes.put("projectState","WIP");
-        Project result = service.update(1,changes);
+        Project result = service.update(1,2,changes);
 
         // Assert: Verify that only the provided field changed
         assertEquals("WIP",result.getProjectState());
@@ -54,7 +56,8 @@ class ProjectServiceImplTest {
                 null,
                 "IDEA");
 
-        when(repo.findById(1)).thenReturn(Optional.of(project1));
+        when(repo.findByProjectIdAndAppUser_UserId(1,2))
+                .thenReturn(Optional.of(project1));
 
         // Act
         Map<String, String> changes = new HashMap<>();
@@ -62,7 +65,26 @@ class ProjectServiceImplTest {
 
         // Assert
         assertThrows(IllegalArgumentException.class,
-                () -> service.update(1, changes));
+                () -> service.update(1,2, changes));
+        verify(repo, never()).save(any(Project.class));
+    }
+
+    @Test
+    void updateRejectsProjectNotOwnedByUser() {
+        // Arrange
+        ProjectRepository repo = mock(ProjectRepository.class);
+        ProjectService service = new ProjectServiceImpl(repo);
+        when(repo.findByProjectIdAndAppUser_UserId(1,3))
+                .thenReturn(Optional.empty());
+
+        // Act
+        Map<String, String> changes = new HashMap<>();
+        changes.put("projectState","IDEA");
+
+        // Assert
+        assertThrows(NoSuchElementException.class,
+                () -> service.update(1,3, changes));
+        verify(repo).findByProjectIdAndAppUser_UserId(1, 3);
         verify(repo, never()).save(any(Project.class));
     }
 }

@@ -28,8 +28,8 @@ public class ProjectServiceImpl implements ProjectService {
 
   // Update only the fields the user is allowed to edit
   @Override
-  public Project update(int projectId, Map<String, String> changes) {
-    Project theProject = findById(projectId);
+  public Project update(int projectId, int userId, Map<String, String> changes) {
+    Project theProject = retrieveUserProject(projectId,userId);
 
     // allowed keys
     Set<String> allowedFields = Set.of(
@@ -101,6 +101,7 @@ public class ProjectServiceImpl implements ProjectService {
             findByAppUser_UserIdAndProjectNameContainingIgnoreCase(userId,partialName);
   }
 
+  // Retrieve a project of a user
   @Override
   public Project retrieveUserProject(int projectId, int userId) {
     return projectRepository

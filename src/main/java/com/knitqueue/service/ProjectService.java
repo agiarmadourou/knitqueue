@@ -9,7 +9,7 @@ public interface ProjectService {
     Project save(Project project);
 
     // Update only the fields the user is allowed to edit
-    Project update(int projectId, Map<String, String> changes);
+    Project update(int projectId, int userId, Map<String, String> changes);
 
 
     void delete(Project project);

@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
@@ -64,6 +65,21 @@ public class ProjectController {
             .map(this::toProjectResponse)
             .toList();
   }
+
+
+  @PatchMapping("/projects/{projectId}")
+  public ProjectResponse updateProject(
+          @RequestBody Map<String, String> changes,
+          @PathVariable int projectId,
+          Authentication authentication) {
+    String email = authentication.getName();
+    AppUser appUser = appUserService.findByEmail(email);
+
+    Project updatedProject = projectService.update(projectId, appUser.getUserId(),changes);
+    return toProjectResponse(updatedProject);
+
+  }
+
 
   // helper method to extract the mapping logic
   private ProjectResponse toProjectResponse(Project project) {
