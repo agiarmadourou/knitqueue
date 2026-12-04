@@ -6,6 +6,7 @@ import com.knitqueue.repository.ProjectRepository;
 import com.knitqueue.repository.ShoppingItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,7 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
 
 
     @Override
+    @Transactional
     public ShoppingItem save(ShoppingItem shoppingItem) {
         int projectId = shoppingItem.getProject().getProjectId();
         int userId=shoppingItem.getAppUser().getUserId();
@@ -38,6 +40,7 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
     }
 
     @Override
+    @Transactional
     public ShoppingItem update(int shoppingItemId, Map<String, String> changes) {
         // Retrieve the existing shopping item
         ShoppingItem theItem = findById(shoppingItemId);
@@ -93,6 +96,7 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
     }
 
     @Override
+    @Transactional
     public void delete(ShoppingItem shoppingItem) {
         shoppingItemRepository.delete(shoppingItem);
     }

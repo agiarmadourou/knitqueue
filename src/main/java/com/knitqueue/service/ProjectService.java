@@ -12,7 +12,7 @@ public interface ProjectService {
     Project update(int projectId, int userId, Map<String, String> changes);
 
 
-    void delete(Project project);
+    void delete(int projectId, int userId, boolean confirm);
 
     Project findById(int id);
 

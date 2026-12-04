@@ -17,80 +17,89 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api")
 public class ProjectController {
-  private final ProjectService projectService;
-  private final AppUserService appUserService;
+    private final ProjectService projectService;
+    private final AppUserService appUserService;
 
-  public ProjectController(ProjectService projectService, AppUserService appUserService) {
-    this.projectService = projectService;
-    this.appUserService = appUserService;
-  }
+    public ProjectController(ProjectService projectService, AppUserService appUserService) {
+        this.projectService = projectService;
+        this.appUserService = appUserService;
+    }
 
-  @PostMapping("/projects")
-  public ResponseEntity<ProjectResponse> addProject(@RequestBody CreateProjectRequest createProjectRequest, Authentication authentication) {
-    String email = authentication.getName();
-    AppUser appUser = appUserService.findByEmail(email);
-    Project newProject = new Project(
-            appUser,
-            createProjectRequest.projectName(),
-            createProjectRequest.notes(),
-            createProjectRequest.referenceUrl(),
-            createProjectRequest.imageUrl(),
-            createProjectRequest.projectState());
+    @PostMapping("/projects")
+    public ResponseEntity<ProjectResponse> addProject(@RequestBody CreateProjectRequest createProjectRequest, Authentication authentication) {
+        String email = authentication.getName();
+        AppUser appUser = appUserService.findByEmail(email);
+        Project newProject = new Project(
+                appUser,
+                createProjectRequest.projectName(),
+                createProjectRequest.notes(),
+                createProjectRequest.referenceUrl(),
+                createProjectRequest.imageUrl(),
+                createProjectRequest.projectState());
 
-    Project savedProject = projectService.save(newProject);
+        Project savedProject = projectService.save(newProject);
 
-    ProjectResponse response = toProjectResponse(savedProject);
+        ProjectResponse response = toProjectResponse(savedProject);
 
-    URI location = URI.create("/api/projects/" + savedProject.getProjectId());
+        URI location = URI.create("/api/projects/" + savedProject.getProjectId());
 
-    return ResponseEntity.created(location).body(response);
-  }
+        return ResponseEntity.created(location).body(response);
+    }
 
-  @GetMapping("/projects/{projectId}")
-  public ProjectResponse getProject(@PathVariable int projectId, Authentication authentication) {
-    String email = authentication.getName();
-    AppUser appUser = appUserService.findByEmail(email);
-    Project theProject = projectService.retrieveUserProject(projectId,appUser.getUserId());
+    @GetMapping("/projects/{projectId}")
+    public ProjectResponse getProject(@PathVariable int projectId, Authentication authentication) {
+        String email = authentication.getName();
+        AppUser appUser = appUserService.findByEmail(email);
+        Project theProject = projectService.retrieveUserProject(projectId,appUser.getUserId());
 
-    return toProjectResponse(theProject);
-  }
+        return toProjectResponse(theProject);
+    }
 
-  @GetMapping("/projects")
-  public List<ProjectResponse> getAllProjects(Authentication authentication) {
-    String email = authentication.getName();
-    AppUser appUser = appUserService.findByEmail(email);
-    List<Project> theProjects = projectService.retrieveUserProjects(appUser.getUserId());
+    @GetMapping("/projects")
+    public List<ProjectResponse> getAllProjects(Authentication authentication) {
+        String email = authentication.getName();
+        AppUser appUser = appUserService.findByEmail(email);
+        List<Project> theProjects = projectService.retrieveUserProjects(appUser.getUserId());
 
-    return  theProjects.stream()
-            .map(this::toProjectResponse)
-            .toList();
-  }
-
-
-  @PatchMapping("/projects/{projectId}")
-  public ProjectResponse updateProject(
-          @RequestBody Map<String, String> changes,
-          @PathVariable int projectId,
-          Authentication authentication) {
-    String email = authentication.getName();
-    AppUser appUser = appUserService.findByEmail(email);
-
-    Project updatedProject = projectService.update(projectId, appUser.getUserId(),changes);
-    return toProjectResponse(updatedProject);
-
-  }
+        return  theProjects.stream()
+                .map(this::toProjectResponse)
+                .toList();
+    }
 
 
-  // helper method to extract the mapping logic
-  private ProjectResponse toProjectResponse(Project project) {
-      return new ProjectResponse(
-              project.getProjectId(),
-              project.getProjectName(),
-              project.getNotes(),
-              project.getReferenceUrl(),
-              project.getImageUrl(),
-              project.getProjectState()
-      );
-  }
+    @PatchMapping("/projects/{projectId}")
+    public ProjectResponse updateProject(
+            @RequestBody Map<String, String> changes,
+            @PathVariable int projectId,
+            Authentication authentication) {
+        String email = authentication.getName();
+        AppUser appUser = appUserService.findByEmail(email);
+
+        Project updatedProject = projectService.update(projectId, appUser.getUserId(),changes);
+        return toProjectResponse(updatedProject);
+
+    }
+
+//    @DeleteMapping("/projects/{projectId}")
+//    public ResponseEntity<ProjectResponse> deleteProject(@PathVariable int projectId,
+//                                                         Authentication authentication) {
+//        String email = authentication.getName();
+//        AppUser appUser = appUserService.findByEmail(email);
+//
+//
+//    }
+
+
+    // helper method to extract the mapping logic
+    private ProjectResponse toProjectResponse(Project project) {
+        return new ProjectResponse(
+                project.getProjectId(),
+                project.getProjectName(),
+                project.getNotes(),
+                project.getReferenceUrl(),
+                project.getImageUrl(),
+                project.getProjectState()
+        );
+    }
 
 }
