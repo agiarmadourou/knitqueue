@@ -80,14 +80,17 @@ public class ProjectController {
 
     }
 
-//    @DeleteMapping("/projects/{projectId}")
-//    public ResponseEntity<ProjectResponse> deleteProject(@PathVariable int projectId,
-//                                                         Authentication authentication) {
-//        String email = authentication.getName();
-//        AppUser appUser = appUserService.findByEmail(email);
-//
-//
-//    }
+    @DeleteMapping("/projects/{projectId}")
+    public ResponseEntity<Void> deleteProject(@PathVariable int projectId,
+                                                         Authentication authentication,
+                                                         @RequestParam(defaultValue = "false") boolean confirm) {
+        String email = authentication.getName();
+        AppUser appUser = appUserService.findByEmail(email);
+
+        projectService.delete(projectId,appUser.getUserId(),confirm);
+
+        return ResponseEntity.noContent().build();
+    }
 
 
     // helper method to extract the mapping logic
