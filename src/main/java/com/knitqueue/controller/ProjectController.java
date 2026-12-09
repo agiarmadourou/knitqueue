@@ -56,10 +56,13 @@ public class ProjectController {
     }
 
     @GetMapping("/projects")
-    public List<ProjectResponse> getAllProjects(Authentication authentication) {
+    public List<ProjectResponse> getAllProjects(Authentication authentication,
+                                                @RequestParam(required = false) String projectState,
+                                                @RequestParam(required = false) String projectName) {
         String email = authentication.getName();
         AppUser appUser = appUserService.findByEmail(email);
-        List<Project> theProjects = projectService.retrieveUserProjects(appUser.getUserId());
+        List<Project> theProjects = projectService.retrieveUserProjects(
+                appUser.getUserId(), projectState, projectName);
 
         return  theProjects.stream()
                 .map(this::toProjectResponse)

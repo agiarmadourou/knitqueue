@@ -11,18 +11,15 @@ public interface ProjectService {
     // Update only the fields the user is allowed to edit
     Project update(int projectId, int userId, Map<String, String> changes);
 
-
     void delete(int projectId, int userId, boolean confirm);
 
     Project findById(int id);
 
     List<Project> findAll();
 
-    List<Project>  retrieveUserProjects(int userId);
-
-    List<Project>  retrieveUserProjectsByState(int userId,String state);
-
-    List<Project>  searchUserProjects(int userId,String partialName);
+    List<Project>  retrieveUserProjects(int userId, String projectState, String projectName);
 
     Project retrieveUserProject(int projectId, int userId);
+
+
 }

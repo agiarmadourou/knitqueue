@@ -102,24 +102,31 @@ public class ProjectServiceImpl implements ProjectService {
         return projectRepository.findAll();
     }
 
-    // Retrieve all projects belonging to the user
+
+    // Retrieve the user's projects with optional state and partial name filters
     @Override
-    public List<Project> retrieveUserProjects(int userId) {
-        return projectRepository.findByAppUser_UserId(userId);
+    public List<Project> retrieveUserProjects(
+            int userId, String projectState, String projectName) {
+
+        if (projectState != null && projectName != null) {
+            return projectRepository
+                    .findByAppUser_UserIdAndProjectStateAndProjectNameContainingIgnoreCase(
+                            userId, projectState, projectName);
+
+        } else if (projectState != null) {
+            return projectRepository
+                    .findByAppUser_UserIdAndProjectState(userId, projectState);
+
+        } else if (projectName != null) {
+            return projectRepository
+                    .findByAppUser_UserIdAndProjectNameContainingIgnoreCase(
+                            userId, projectName);
+
+        } else {
+            return projectRepository.findByAppUser_UserId(userId);
+        }
     }
 
-    // Retrieve the user's projects filtered by state
-    @Override
-    public List<Project> retrieveUserProjectsByState(int userId, String state) {
-        return projectRepository.findByAppUser_UserIdAndProjectState(userId,state);
-    }
-
-    // Search the user's projects by partial title (case-insensitive)
-    @Override
-    public List<Project> searchUserProjects(int userId, String partialName) {
-        return projectRepository.
-                findByAppUser_UserIdAndProjectNameContainingIgnoreCase(userId,partialName);
-    }
 
     // Retrieve a project of a user
     @Override
@@ -128,4 +135,5 @@ public class ProjectServiceImpl implements ProjectService {
                 .findByProjectIdAndAppUser_UserId(projectId,userId)
                 .orElseThrow(() -> new NoSuchElementException("Project not found."));
     }
+
 }

@@ -7,10 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -126,4 +123,53 @@ class ProjectServiceImplTest {
         verify(mockItemRepo).countByProject_ProjectId(1);
         verify(mockProjRepo).delete(project1);
     }
+
+
+    @ParameterizedTest
+    @CsvSource(value = {
+            "NULL, NULL, ALL",
+            "WIP, NULL, STATE",
+            "NULL, sweater, NAME",
+            "WIP, sweater, BOTH"
+    }, nullValues = "NULL")
+    void retrieveUserProjectsWithOptionalFilters(
+            String projectState, String projectName, String scenario) {
+
+        // Arrange
+        ProjectRepository mockProjRepo = mock(ProjectRepository.class);
+        ShoppingItemRepository mockItemRepo = mock(ShoppingItemRepository.class);
+        ProjectService service = new ProjectServiceImpl(mockProjRepo, mockItemRepo);
+
+        int userId = 2;
+        List<Project> expected = List.of(new Project());
+
+        switch (scenario) {
+            case "ALL" ->
+                    when(mockProjRepo.findByAppUser_UserId(userId))
+                            .thenReturn(expected);
+
+            case "STATE" ->
+                    when(mockProjRepo.findByAppUser_UserIdAndProjectState(
+                            userId, projectState))
+                            .thenReturn(expected);
+
+            case "NAME" ->
+                    when(mockProjRepo.findByAppUser_UserIdAndProjectNameContainingIgnoreCase(
+                            userId, projectName))
+                            .thenReturn(expected);
+
+            case "BOTH" ->
+                    when(mockProjRepo.findByAppUser_UserIdAndProjectStateAndProjectNameContainingIgnoreCase(
+                            userId, projectState, projectName))
+                            .thenReturn(expected);
+        }
+
+        // Act
+        List<Project> result = service.retrieveUserProjects(
+                userId, projectState, projectName);
+
+        // Assert
+        assertSame(expected, result);
+    }
+
 }
