@@ -8,9 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class ShoppingItemServiceImpl implements ShoppingItemService {
@@ -28,23 +26,24 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
     @Override
     @Transactional
     public ShoppingItem save(ShoppingItem shoppingItem) {
-        int projectId = shoppingItem.getProject().getProjectId();
-        int userId=shoppingItem.getAppUser().getUserId();
+        if (shoppingItem.getProject() != null) {
+            int projectId = shoppingItem.getProject().getProjectId();
+            int userId=shoppingItem.getAppUser().getUserId();
 
-        Project theProject = projectRepository.findByProjectIdAndAppUser_UserId(projectId,userId)
-                .orElseThrow(()->
-                new IllegalArgumentException("Project not found or does not belong to this user."));
-        shoppingItem.setProject(theProject);
+            Project theProject = projectRepository.findByProjectIdAndAppUser_UserId(projectId,userId)
+                    .orElseThrow(()->
+                    new IllegalArgumentException("Project not found or does not belong to this user."));
+            shoppingItem.setProject(theProject);
+        }
 
         return shoppingItemRepository.save(shoppingItem);
     }
 
     @Override
     @Transactional
-    public ShoppingItem update(int shoppingItemId, Map<String, String> changes) {
+    public ShoppingItem update(int shoppingItemId,int userId, Map<String, String> changes) {
         // Retrieve the existing shopping item
-        ShoppingItem theItem = findById(shoppingItemId);
-        int userId = theItem.getAppUser().getUserId();
+        ShoppingItem theItem = retrieveUserShoppingItem(shoppingItemId, userId);
 
         // Allowed fields
         Set<String> allowedFields = Set.of(
@@ -67,7 +66,7 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
                 theItem.setProject(null);
             } else {
                 // Find the project only if it belongs to the item's owner
-                int projectId = Integer.parseInt(changes.get("projectId"));
+                int projectId = Integer.parseInt(newProjectId);
                 Project theProject = projectRepository.findByProjectIdAndAppUser_UserId(projectId, userId)
                                     .orElseThrow(() -> new IllegalArgumentException(
                                         "Project not found or does not belong to this user."));
@@ -97,14 +96,16 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
 
     @Override
     @Transactional
-    public void delete(ShoppingItem shoppingItem) {
-        shoppingItemRepository.delete(shoppingItem);
+    public void delete(int shoppingItemId,int userId) {
+        ShoppingItem theItem = retrieveUserShoppingItem(shoppingItemId, userId);
+        shoppingItemRepository.delete(theItem);
     }
 
+
     @Override
-    public ShoppingItem findById(int id) {
-        return shoppingItemRepository.findById(id).orElseThrow(()
-                -> new RuntimeException("Shopping item with id " + id + " not found."));
+    public ShoppingItem retrieveUserShoppingItem(int shoppingItemId, int userId) {
+        return shoppingItemRepository.findByShoppingItemIdAndAppUser_UserId(shoppingItemId,userId)
+                .orElseThrow(() -> new NoSuchElementException("Shopping item not found."));
     }
 
     @Override
@@ -118,8 +119,11 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
     }
 
     @Override
-    public List<ShoppingItem> retrieveProjectShoppingItems(int projectId) {
-        return shoppingItemRepository.findByProject_ProjectId(projectId);
+    public List<ShoppingItem> retrieveProjectShoppingItems(int projectId,int userId) {
+        projectRepository.findByProjectIdAndAppUser_UserId(projectId,userId)
+                .orElseThrow(() -> new NoSuchElementException("Project not found."));
+
+        return shoppingItemRepository.findByProject_ProjectIdAndAppUser_UserId(projectId,userId);
     }
 
 
