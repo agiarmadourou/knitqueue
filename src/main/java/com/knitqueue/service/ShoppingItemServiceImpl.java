@@ -1,5 +1,6 @@
 package com.knitqueue.service;
 
+import com.knitqueue.entity.AppUser;
 import com.knitqueue.entity.Project;
 import com.knitqueue.entity.ShoppingItem;
 import com.knitqueue.repository.ProjectRepository;
@@ -25,18 +26,24 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
 
     @Override
     @Transactional
-    public ShoppingItem save(ShoppingItem shoppingItem) {
-        if (shoppingItem.getProject() != null) {
-            int projectId = shoppingItem.getProject().getProjectId();
-            int userId=shoppingItem.getAppUser().getUserId();
-
-            Project theProject = projectRepository.findByProjectIdAndAppUser_UserId(projectId,userId)
+    public ShoppingItem save(Integer projectId, AppUser appUser,
+                             String description, String purchaseUrl,
+                             boolean isPurchased) {
+        Project project = null;
+        if (projectId != null) {
+            project = projectRepository
+                    .findByProjectIdAndAppUser_UserId(projectId,appUser.getUserId())
                     .orElseThrow(()->
-                    new IllegalArgumentException("Project not found or does not belong to this user."));
-            shoppingItem.setProject(theProject);
+                    new NoSuchElementException("Project not found."));
         }
+        ShoppingItem newItem = new ShoppingItem(
+                project,
+                appUser,
+                description,
+                purchaseUrl,
+                isPurchased);
 
-        return shoppingItemRepository.save(shoppingItem);
+        return shoppingItemRepository.save(newItem);
     }
 
     @Override

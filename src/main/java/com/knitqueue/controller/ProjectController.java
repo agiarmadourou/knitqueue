@@ -6,13 +6,12 @@ import com.knitqueue.entity.AppUser;
 import com.knitqueue.entity.Project;
 import com.knitqueue.service.AppUserService;
 import com.knitqueue.service.ProjectService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
-
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api")
@@ -55,6 +54,7 @@ public class ProjectController {
         return toProjectResponse(theProject);
     }
 
+    // expose all user's projects filtered optionally by state and/or partial name
     @GetMapping("/projects")
     public List<ProjectResponse> getAllProjects(Authentication authentication,
                                                 @RequestParam(required = false) String state,
@@ -80,7 +80,6 @@ public class ProjectController {
 
         Project updatedProject = projectService.update(projectId, appUser.getUserId(),changes);
         return toProjectResponse(updatedProject);
-
     }
 
     @DeleteMapping("/projects/{projectId}")
