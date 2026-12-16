@@ -14,13 +14,16 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-    // Restrict project endpoints to authenticated users with the USER role.
+    // Restrict project and shopping item endpoints to users with the USER role.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(configurer ->
                 configurer
                     .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                    .requestMatchers("/api/projects","/api/projects/**")
+                    .requestMatchers("/api/projects",
+                            "/api/projects/**",
+                            "/api/shopping-items",
+                            "/api/shopping-items/**")
                     .hasRole("USER")
                     .anyRequest().denyAll()
 

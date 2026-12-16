@@ -1,25 +1,26 @@
 package com.knitqueue.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.knitqueue.entity.Project;
 import com.knitqueue.repository.ProjectRepository;
 import com.knitqueue.repository.ShoppingItemRepository;
+import java.util.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.util.*;
+public class ProjectServiceImplTest {
+    // Arrange: mock Repos, real ProjectService
+    ProjectRepository mockProjRepo = mock(ProjectRepository.class);
+    ShoppingItemRepository mockItemRepo = mock(ShoppingItemRepository.class);
+    ProjectService service = new ProjectServiceImpl(mockProjRepo, mockItemRepo);
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
-class ProjectServiceImplTest {
 
     @Test
     void updateChangesOnlyProvidedFields() {
-        // Arrange: mock Repos, real Service, Real Project
-        ProjectRepository mockProjRepo = mock(ProjectRepository.class);
-        ShoppingItemRepository mockItemRepo = mock(ShoppingItemRepository.class);
-        ProjectService service = new ProjectServiceImpl(mockProjRepo, mockItemRepo);
+        // Arrange: Real Project
         Project project1 = new Project(
                 null,
                 "Cashmere beanie hat",
@@ -47,9 +48,6 @@ class ProjectServiceImplTest {
     @Test
     void updateRejectsInvalidFields() {
         // Arrange
-        ProjectRepository mockProjRepo = mock(ProjectRepository.class);
-        ShoppingItemRepository mockItemRepo = mock(ShoppingItemRepository.class);
-        ProjectService service = new ProjectServiceImpl(mockProjRepo, mockItemRepo);
         Project project1 = new Project(
                 null,
                 "Cashmere beanie hat",
@@ -74,9 +72,6 @@ class ProjectServiceImplTest {
     @Test
     void updateRejectsProjectNotOwnedByUser() {
         // Arrange
-        ProjectRepository mockProjRepo = mock(ProjectRepository.class);
-        ShoppingItemRepository mockItemRepo = mock(ShoppingItemRepository.class);
-        ProjectService service = new ProjectServiceImpl(mockProjRepo, mockItemRepo);
         when(mockProjRepo.findByProjectIdAndAppUser_UserId(1,3))
                 .thenReturn(Optional.empty());
 
@@ -99,9 +94,6 @@ class ProjectServiceImplTest {
     })
     void deleteProjectWhenAllowed(long itemCount, boolean confirm) {
         // Arrange
-        ProjectRepository mockProjRepo = mock(ProjectRepository.class);
-        ShoppingItemRepository mockItemRepo = mock(ShoppingItemRepository.class);
-        ProjectService service = new ProjectServiceImpl(mockProjRepo, mockItemRepo);
         Project project1 = new Project(
                 null,
                 "Cashmere beanie hat",
@@ -136,10 +128,6 @@ class ProjectServiceImplTest {
             String projectState, String projectName, String scenario) {
 
         // Arrange
-        ProjectRepository mockProjRepo = mock(ProjectRepository.class);
-        ShoppingItemRepository mockItemRepo = mock(ShoppingItemRepository.class);
-        ProjectService service = new ProjectServiceImpl(mockProjRepo, mockItemRepo);
-
         int userId = 2;
         List<Project> expected = List.of(new Project());
 
