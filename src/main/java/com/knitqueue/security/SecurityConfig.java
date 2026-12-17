@@ -4,6 +4,7 @@ package com.knitqueue.security;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -14,16 +15,19 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
-    // Restrict project and shopping item endpoints to users with the USER role.
+    // Allow public registration and restrict protected endpoints to users with the USER role.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(configurer ->
                 configurer
                     .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                    .requestMatchers("/api/projects",
+                    .requestMatchers(HttpMethod.POST,"/api/users").permitAll()
+                    .requestMatchers(
+                            "/api/projects",
                             "/api/projects/**",
                             "/api/shopping-items",
-                            "/api/shopping-items/**")
+                            "/api/shopping-items/**",
+                            "/api/users/me")
                     .hasRole("USER")
                     .anyRequest().denyAll()
 

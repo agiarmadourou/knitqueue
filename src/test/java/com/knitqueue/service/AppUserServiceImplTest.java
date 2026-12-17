@@ -1,28 +1,31 @@
 package com.knitqueue.service;
 
-import com.knitqueue.entity.AppUser;
-import com.knitqueue.repository.AppUserRepository;
-import org.junit.jupiter.api.Test;
-import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import com.knitqueue.entity.AppUser;
+import com.knitqueue.repository.AppUserRepository;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
 class AppUserServiceImplTest {
+    // Arrange: mock dependencies, real service
+    private final AppUserRepository repo = mock(AppUserRepository.class);
+    private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
+    private final AppUserService service = new AppUserServiceImpl(repo, passwordEncoder);
 
     @Test
     void findByIdReturnsExistingUser() {
-        // Arrange: Prepare mock repository and test user
-        AppUserRepository repo = mock(AppUserRepository.class);
-        AppUserService service = new AppUserServiceImpl(repo);
-
+        // Arrange
         AppUser user = new AppUser(
                 "jane@example.com","hash","Jane");
         when(repo.findById(1)).thenReturn(Optional.of(user));
 
-        // Act: Call the real service method
+        // Act
         AppUser result = service.findById(1);
 
-        // Assert: Verify that the correct user was returned
+        // Assert
         assertSame(user,result);
         verify(repo).findById(1);
 
@@ -30,13 +33,10 @@ class AppUserServiceImplTest {
 
     @Test
     void findByIdThrowsExceptionWhenUserNotFound() {
-        // Arrange: Prepare mock repository for a missing user
-        AppUserRepository repo = mock(AppUserRepository.class);
-        AppUserService service = new AppUserServiceImpl(repo);
-
+        // Arrange
         when(repo.findById(1)).thenReturn(Optional.empty());
 
-        // Act and Assert: Verify that the service throws an exception
+        // Act and Assert
         assertThrows(RuntimeException.class, () -> service.findById(1));
         verify(repo).findById(1);
     }

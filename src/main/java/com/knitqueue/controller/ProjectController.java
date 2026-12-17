@@ -25,7 +25,8 @@ public class ProjectController {
     }
 
     @PostMapping("/projects")
-    public ResponseEntity<ProjectResponse> addProject(@RequestBody CreateProjectRequest createProjectRequest, Authentication authentication) {
+    public ResponseEntity<ProjectResponse> addProject(@RequestBody CreateProjectRequest createProjectRequest,
+                                                      Authentication authentication) {
         String email = authentication.getName();
         AppUser appUser = appUserService.findByEmail(email);
         Project newProject = new Project(
