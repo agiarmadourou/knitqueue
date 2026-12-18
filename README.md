@@ -9,10 +9,10 @@ of a detailed inventory system.
 
 ## Features
 
-The application is designed to support:
+The application supports:
 
 - Knitting projects with four states: `IDEA`, `UP_NEXT`, `WIP` (work in progress), and `FINISHED`.
-- Project notes, reference links, and images.
+- Project notes, reference links and images.
 - Project filtering by state and case-insensitive search by name.
 - A unified shopping list with standalone items or items linked to a project.
 - Marking shopping items as purchased.
@@ -23,6 +23,7 @@ The application is designed to support:
 - Java
 - Spring Boot
 - Spring Data JPA / Hibernate
+- Spring Security
 - PostgreSQL
 - Maven
 - JUnit and Mockito (unit testing)
@@ -30,9 +31,9 @@ The application is designed to support:
 
 ## Architecture
 
-KnitQueue follows a layered architecture with REST controllers, services, and Spring Data JPA repositories. 
+KnitQueue follows a layered architecture with REST controllers, services and Spring Data JPA repositories. 
 The PostgreSQL database schema is defined in SQL and mapped to three JPA entities:
-AppUser, Project, and ShoppingItem.
+AppUser, Project and ShoppingItem.
 
 ## Development Status
 
@@ -41,17 +42,20 @@ KnitQueue is currently under active development.
 **Implemented:**
 
 - PostgreSQL database schema, JPA entities and repositories.
-- Core service-layer operations for users, projects and shopping lists.
-- Authentication and project access control with Spring Security.
-- REST endpoints for creating, retrieving and listing projects.
-- Initial unit tests with JUnit and Mockito.
+- Service-layer business logic for users, projects and shopping items.
+- REST endpoints for project and shopping item management, user registration and authenticated profile retrieval.
+- Project filtering and search.
+- HTTP Basic authentication with Spring Security.
+- Centralized exception handling with standardized HTTP error responses.
+- Service-layer unit tests with JUnit and Mockito.
 
 **Upcoming:**
 
-- Remaining REST endpoints and error handling.
-- User registration and remaining security improvements.
+- Request validation.
+- Security improvements.
 - Additional automated tests.
-- A simple user interface.
+- REST API documentation.
+- A lightweight React frontend.
 
 
 ## Motivation
