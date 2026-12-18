@@ -243,7 +243,7 @@ public class ShoppingItemServiceImplTest {
         changes.put("projectId", "3");
 
         // Act & Assert
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(NoSuchElementException.class,
                 () -> service.update(1, user1.getUserId(), changes));
 
         assertNull(theItem.getProject());

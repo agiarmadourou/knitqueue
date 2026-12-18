@@ -30,7 +30,7 @@ public class AppUserServiceImpl implements AppUserService{
   public AppUser findById(int theId) {
     return appUserRepository.findById(theId).
             orElseThrow(()->
-                    new RuntimeException("User with id " + theId + " not found."));
+                    new NoSuchElementException("User with id " + theId + " not found."));
   }
 
   @Override

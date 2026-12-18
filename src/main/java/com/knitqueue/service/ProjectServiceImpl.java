@@ -3,17 +3,15 @@ package com.knitqueue.service;
 import com.knitqueue.entity.Project;
 import com.knitqueue.repository.ProjectRepository;
 import com.knitqueue.repository.ShoppingItemRepository;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Set;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Set;
-
 
 @Service
 public class ProjectServiceImpl implements ProjectService {
@@ -93,7 +91,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     public Project findById(int id) {
         return projectRepository.findById(id).orElseThrow(
-                () -> new RuntimeException("Project with id " + id + " not found.")
+                () -> new NoSuchElementException("Project with id " + id + " not found.")
         );
     }
 

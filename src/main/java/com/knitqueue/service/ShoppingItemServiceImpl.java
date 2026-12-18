@@ -5,11 +5,10 @@ import com.knitqueue.entity.Project;
 import com.knitqueue.entity.ShoppingItem;
 import com.knitqueue.repository.ProjectRepository;
 import com.knitqueue.repository.ShoppingItemRepository;
+import java.util.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.*;
 
 @Service
 public class ShoppingItemServiceImpl implements ShoppingItemService {
@@ -75,8 +74,8 @@ public class ShoppingItemServiceImpl implements ShoppingItemService {
                 // Find the project only if it belongs to the item's owner
                 int projectId = Integer.parseInt(newProjectId);
                 Project theProject = projectRepository.findByProjectIdAndAppUser_UserId(projectId, userId)
-                                    .orElseThrow(() -> new IllegalArgumentException(
-                                        "Project not found or does not belong to this user."));
+                                    .orElseThrow(() -> new NoSuchElementException(
+                                        "Project not found."));
                 theItem.setProject(theProject);
             }
         }

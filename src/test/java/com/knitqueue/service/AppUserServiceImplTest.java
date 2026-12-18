@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 
 import com.knitqueue.entity.AppUser;
 import com.knitqueue.repository.AppUserRepository;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,7 +38,7 @@ class AppUserServiceImplTest {
         when(repo.findById(1)).thenReturn(Optional.empty());
 
         // Act and Assert
-        assertThrows(RuntimeException.class, () -> service.findById(1));
+        assertThrows(NoSuchElementException.class, () -> service.findById(1));
         verify(repo).findById(1);
     }
 }
